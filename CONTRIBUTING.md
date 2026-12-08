@@ -42,7 +42,7 @@ To submit a change, open a pull request against `main`. A pull request merges af
 - New behavior has a case in `tests/fixtures/cases.html`.
 - The **Audit** and **Security** checks from `audit.yml` pass, and CodeQL finds no new high or critical alert.
 
-The `main` ruleset requires the **Node.js 22, ubuntu-latest**, **Node.js 24, ubuntu-latest**, **Audit** and **Security** checks. The **Audit** job skips pull requests and passes as skipped, because Scorecard rates repository settings and history that a pull request can't change.
+The `main` ruleset requires the **Node.js 22, ubuntu-latest**, **Node.js 24, ubuntu-latest**, **Audit**, **Security**, **CodeQL**, **codecov/patch** and **codecov/project** checks. The **Audit** job skips pull requests and passes as skipped, because Scorecard rates repository settings and history that a pull request can't change.
 
 ## Maintain the project
 
