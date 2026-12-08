@@ -2,10 +2,8 @@
 
 /.editorconfig   export-ignore
 /.gitattributes  export-ignore
-/.github         export-ignore
 /.gitignore      export-ignore
 /docs            export-ignore
 /.npmignore      export-ignore
 /.npmrc          export-ignore
 /osv-scanner.toml export-ignore
-/renovate.json   export-ignore

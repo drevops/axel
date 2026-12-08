@@ -8,7 +8,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.js'],
-      reporter: ['text', 'lcov', 'cobertura'],
+      reporter: ['text', ['text', { file: 'coverage.txt' }], 'lcov', 'cobertura'],
       reportsDirectory: '.logs',
       thresholds: {
         100: true,

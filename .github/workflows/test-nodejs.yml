@@ -16,15 +16,18 @@ permissions: {}
 
 jobs:
   test-nodejs:
-    name: Node.js ${{ matrix.node }}
-    runs-on: ubuntu-latest
+    name: Node.js ${{ matrix.node }}, ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
 
     permissions:
       contents: read
+      pull-requests: write # Post the coverage summary as a PR comment.
 
     strategy:
       fail-fast: false
       matrix:
+        os:
+          - ubuntu-latest
         node: [22, 24]
 
     steps:
@@ -39,10 +42,10 @@ jobs:
           node-version: ${{ matrix.node }}
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Check coding standards
-        if: matrix.node == 24
+        if: matrix.node == 24 && matrix.os == 'ubuntu-latest'
         run: npm run lint
         continue-on-error: ${{ vars.CI_LINT_IGNORE_FAILURE == '1' }}
 
@@ -58,7 +61,7 @@ jobs:
         continue-on-error: ${{ vars.CI_TEST_IGNORE_FAILURE == '1' }}
 
       - name: Upload bundles as an artifact
-        if: matrix.node == 24
+        if: matrix.node == 24 && matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: dist
@@ -66,7 +69,7 @@ jobs:
           if-no-files-found: error
 
       - name: Check code coverage threshold
-        if: matrix.node == 24
+        if: matrix.node == 24 && matrix.os == 'ubuntu-latest'
         run: |
           RATE=$(grep -o 'line-rate="[0-9.]*"' .logs/cobertura-coverage.xml | head -1 | tr -cd '0-9.')
           PERCENT=$(awk "BEGIN {printf \"%.2f\", $RATE*100}")
@@ -75,20 +78,36 @@ jobs:
             echo "FAIL: coverage too low"
             exit 1
           fi
+          { echo "COVERAGE_CONTENT<<EOF"; sed '/./,$!d' .logs/coverage.txt; echo "EOF"; } >> "$GITHUB_ENV"
         env:
           CI_CODE_COVERAGE_THRESHOLD: ${{ vars.CI_CODE_COVERAGE_THRESHOLD || '80' }}
+
+      - name: Post coverage summary as PR comment
+        # A fork pull request gets a read-only token, so the comment would fail.
+        if: matrix.node == 24 && matrix.os == 'ubuntu-latest' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3
+        with:
+          header: coverage-nodejs
+          message: |
+            **Node.js code coverage**
+
+            ```
+            ${{ env.COVERAGE_CONTENT }}
+            ```
+          # Post a new comment every time to keep the coverage history.
+          hide_and_recreate: true
 
       - name: Upload coverage report as an artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: ${{github.job}}-code-coverage-report-${{ matrix.node }}
+          name: ${{github.job}}-code-coverage-report-${{ matrix.node }}-${{ matrix.os }}
           path: .logs
           include-hidden-files: true
           if-no-files-found: error
 
       - name: Upload coverage report to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
-        if: matrix.node == 24 && env.CODECOV_TOKEN != ''
+        if: matrix.node == 24 && matrix.os == 'ubuntu-latest' && env.CODECOV_TOKEN != ''
         with:
           files: .logs/cobertura-coverage.xml
           # The coverage threshold step gates coverage; the upload is reporting.

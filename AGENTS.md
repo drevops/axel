@@ -59,10 +59,18 @@ npm run test-functional
 
 ## CI
 
-- `.github/workflows/test-nodejs.yml` - Lint, build, unit test and functional test on Node.js 22 and 24, with a coverage threshold.
-- `.github/workflows/audit.yml` - Audit the repository's security practices with OpenSSF Scorecard, publishing the results from `main`, and scan the JavaScript and the workflows for vulnerabilities with CodeQL.
-- `.github/workflows/release-nodejs.yml` - Runs on a version tag such as `1.2.3`, made by `npm version`. Check the tag against `package.json`, build every bundle, attest its provenance and publish to npm through trusted publishing. Then rename Release Drafter's draft to the tag, attach the bundles, `checksums.txt`, `axel.intoto.jsonl` and SRI hashes, and publish it.
+- `.github/workflows/test-nodejs.yml` - Lint, build, unit test and functional test on Node.js 22 and 24, with a coverage threshold and a coverage comment on pull requests.
+- `.github/workflows/audit.yml` - Audit the repository's security practices with OpenSSF Scorecard on pushes to `main` and weekly, and scan the JavaScript and the workflows for vulnerabilities with CodeQL. The results appear under **Security > Code scanning**.
+- `.github/workflows/release-nodejs.yml` - Runs on a version tag such as `1.2.3`, made by `npm version`. The `build` job checks the tag against `package.json` and `main`, builds every bundle, packs the npm package and attests all of them. The `publish` job runs in the `release` environment and signs the checksum file with GPG. It then publishes to npm through trusted publishing and renames Release Drafter's draft to the tag. It attaches the bundles, `axel-nodejs-TAG.sha256` with its `.asc` signature and `axel-nodejs-TAG.intoto.jsonl`, adds the SRI hashes to the notes and publishes the release.
 - `.github/workflows/draft-release-notes.yml` - Draft release notes with Release Drafter on every push to `main`.
+- `.github/workflows/update-dependencies.yml` - Run Renovate on demand. Needs the `RENOVATE_TOKEN` secret.
+
+The root `.npmrc` sets `ignore-scripts=true`, which also skips `pre` and `post` scripts around `npm run`, so a script that needs the build calls `npm run build` itself.
+
+
+## Releasing
+
+`RELEASING.md` describes how to release the project: where a release starts, what the release workflow publishes and the setup it needs. When asked to release a version, follow it. Update it in the same change as any release workflow.
 
 
 ## Architecture documentation
@@ -98,3 +106,23 @@ invoke it:
 
 The skill directory is fetched on demand and is git-ignored - it is not
 committed to the project.
+
+
+## Configure the GitHub repository
+
+When you are asked to configure the project's GitHub repository (settings,
+labels or branch protection), run the following command in the project root:
+
+```bash
+curl -fsSL https://getscaffold.dev/install.sh | bash -s -- github --no-github-labels-prune
+```
+
+Keep `--no-github-labels-prune`: without it, the labels section deletes the
+repository's own labels, such as `A1`, from every issue and pull request.
+Turn off every section the request doesn't name with its `--no-github-*`
+option, such as `--no-github-ruleset`, so only the requested section changes.
+
+It needs GitHub CLI (`gh`) and a token in `SCAFFOLD_GITHUB_TOKEN`; it never
+uses the logged-in `gh` account. It leaves the project files untouched. Add
+`--dry-run` to print the changes without making them, and run with `--help`
+for the section options.
