@@ -91,6 +91,8 @@ To verify a bundle from a release up to `0.4.0`, skip step 3 and check the check
 grep ' axel.gtm.min.js$' checksums.txt | sha256sum --check
 ```
 
+On macOS, replace `sha256sum --check` with `shasum -a 256 --check`.
+
 In step 4 on those releases, pass `--bundle axel.intoto.jsonl` or leave out `--bundle` to use GitHub's attestation API.
 
 The `@drevops/axel` npm package carries npm provenance from the same release workflow. To check the registry signatures and provenance of every installed package, run this command in the project that installs it:

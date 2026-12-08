@@ -119,6 +119,8 @@ curl -fsSL https://getscaffold.dev/install.sh | bash -s -- github --no-github-la
 
 Keep `--no-github-labels-prune`: without it, the labels section deletes the
 repository's own labels, such as `A1`, from every issue and pull request.
+Turn off every section the request doesn't name with its `--no-github-*`
+option, such as `--no-github-ruleset`, so only the requested section changes.
 
 It needs GitHub CLI (`gh`) and a token in `SCAFFOLD_GITHUB_TOKEN`; it never
 uses the logged-in `gh` account. It leaves the project files untouched. Add
