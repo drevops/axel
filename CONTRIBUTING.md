@@ -1,6 +1,6 @@
 # Contributing
 
-This guide covers setting up a local environment and running the build, linting and tests.
+This guide covers setting up a local environment and running the build, linting and tests. To release a version, follow [`RELEASING.md`](RELEASING.md).
 
 Install the dependencies and run each check:
 
@@ -10,6 +10,8 @@ Install the dependencies and run each check:
     npm run test
 
 `npm run build` runs `scripts/build.js`, which writes every bundle in the matrix from `scripts/bundles.js` to `dist/`, plain and minified, plus `dist/axel.esm.js`. `npm run test`, `npm run test-coverage` and `npm run test-functional` run the build first, because the suites also test the built bundles. `npm run test-coverage` fails below 100% coverage.
+
+The project's `.npmrc` sets `ignore-scripts=true`, so npm skips the install scripts of dependencies and any `pre` or `post` script around `npm run`. When a script needs another one first, call it inside that script, as `test` calls `npm run build`.
 
 To add a bundle for another destination, add its adapter to `src/adapters/` and to `ADAPTERS` in `scripts/bundles.js`. The build and the bundle tests pick it up for both integrations.
 
@@ -40,30 +42,24 @@ To submit a change, open a pull request against `main`. A pull request merges af
 - New behavior has a case in `tests/fixtures/cases.html`.
 - The **Audit** and **Security** checks from `audit.yml` pass, and CodeQL finds no new high or critical alert.
 
-The `main` ruleset requires the **Node.js 22**, **Node.js 24**, **Audit** and **Security** checks, which run on every pull request.
+The `main` ruleset requires the **Node.js 22, ubuntu-latest**, **Node.js 24, ubuntu-latest**, **Audit** and **Security** checks. The **Audit** job skips pull requests and passes as skipped, because Scorecard rates repository settings and history that a pull request can't change.
 
-## Releases
+## Maintain the project
 
-Release Drafter keeps 1 draft release and adds every pull request merged into `main` to its notes. A release goes out when a maintainer pushes its version tag, such as `1.2.3`. Only maintainers can create tags.
+Only the project's maintainers need the steps in this section.
 
-Release only by pushing the tag. Never click **Publish release** on the draft: releases are immutable, so a release published before the workflow runs can never get its bundles.
-
-To publish a release:
-
-1. Open the draft release on GitHub and edit its notes, if they need it. The draft's version is Release Drafter's guess, and the tag you push replaces it.
-2. On an up-to-date `main` with no uncommitted changes, set the version:
-
-       npm version 1.2.3
-
-    `npm version` sets the version in `package.json` and `package-lock.json`, commits the change as `Released 1.2.3.` and tags the commit `1.2.3`. `.npmrc` makes the tag the bare version, with no `v`.
-3. Push the commit and the tag:
-
-       git push origin main --follow-tags
-
-The `release-nodejs.yml` workflow checks that the tag equals the version in `package.json`, builds the bundles and attests their provenance. It publishes the package to npm with provenance, under the `next` dist-tag when the version has a suffix such as `-rc.1`. It renames the draft to the tag's version and fixes the version in its compare link, or creates a release with generated notes when no draft exists. It attaches the bundles, `checksums.txt` and `axel.intoto.jsonl`, adds the Subresource Integrity hashes to the notes and publishes the release. Releases and npm versions are immutable, so a rerun skips the npm step when the version is already on npm.
-
-Release runs queue behind each other, so tags pushed together release 1 at a time. When you push 3 or more tags together, GitHub cancels every waiting run except the newest, so re-run each canceled release from the **Actions** tab. A release becomes the latest GitHub release only when no published release has a higher version.
-
-## Template updates
+### Update from the template
 
 This project was generated from the [Scaffold](https://getscaffold.dev/) template. To pull the template's latest infrastructure into this project, ask Claude Code to "update scaffold". [`AGENTS.md`](AGENTS.md) lists the steps the agent follows.
+
+### Configure the GitHub repository
+
+To apply the Scaffold repository settings, labels, security settings and rulesets to this project's GitHub repository, run this command in the project's root directory:
+
+```bash
+curl -fsSL https://getscaffold.dev/install.sh | bash -s -- github
+```
+
+The command needs [GitHub CLI](https://cli.github.com) and a GitHub token in `SCAFFOLD_GITHUB_TOKEN`. The [GitHub repository setup](https://getscaffold.dev/github) page lists the permissions the token needs. Add `--dry-run` to print the changes without making them. The labels section deletes every label outside the Scaffold list, so add `--no-github-labels-prune` to keep the project's own labels.
+
+After the repository is configured, follow [Harden your project](https://getscaffold.dev/harden) for the security steps that only the project's owner can take.

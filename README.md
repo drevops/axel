@@ -564,7 +564,7 @@ Anyone can add `#axel-debug` to a URL. Debug mode logs events to that visitor's 
 
 ## 🤝 Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) to set up a local environment, run the checks and pull updates from the project template. [`docs/architecture/README.md`](docs/architecture/README.md) explains how the library works inside.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) to set up a local environment, run the checks and pull updates from the project template. [`RELEASING.md`](RELEASING.md) lists the steps to release a version. [`docs/architecture/README.md`](docs/architecture/README.md) explains how the library works inside.
 
 ---
 _This repository was created using the [Scaffold](https://getscaffold.dev/) project template_
