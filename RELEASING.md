@@ -90,7 +90,7 @@ To have a reviewer approve each release before the workflow reads the key, add *
 `Release Node.js` publishes through npm [trusted publishing](https://docs.npmjs.com/trusted-publishers), so the repository stores no npm token. npm accepts the workflow on 2 conditions:
 
 - `repository` in `package.json` points to this GitHub repository.
-- The package's **Settings** on [npmjs.com](https://www.npmjs.com/package/@drevops/axel) name `release-nodejs.yml` as its trusted publisher, with direct publishing through `npm publish` allowed.
+- The package's **Settings** on [npmjs.com](https://www.npmjs.com/package/@drevops/axel) name `release-nodejs.yml` as its trusted publisher, with `release` as the environment and direct publishing through `npm publish` allowed. The environment limits publishing to the `publish` job, so code that runs in the `build` job can't publish to npm.
 
 npm versions are immutable, so a re-run skips the npm step when the version is already on npm. A version with a suffix, such as `1.2.3-rc.1`, goes under the `next` dist-tag. A version lower than the current `latest` goes under the `maintenance` dist-tag, so it can't take `latest` from a newer one.
 
