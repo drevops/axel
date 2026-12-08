@@ -33,7 +33,7 @@ Every release attaches the bundles and 3 files that cover them. In each filename
 
 The notes of each release also list the Subresource Integrity hash of each bundle.
 
-The release workflow signs the checksum file with the maintainers' key. The public half of that key is on [keys.openpgp.org](https://keys.openpgp.org), under the project's signing address SIGNING_ADDRESS:
+The release workflow signs the checksum file with the maintainers' key. The public half of that key is on [keys.openpgp.org](https://keys.openpgp.org), under the project's signing address `alex+axel@drevops.com`:
 
 ```mermaid
 sequenceDiagram
@@ -41,11 +41,11 @@ sequenceDiagram
     participant K as keys.openpgp.org
     participant W as Release workflow
     participant V as You
-    M->>K: Upload the public key and confirm SIGNING_ADDRESS
-    W->>K: Fetch the key confirmed for SIGNING_ADDRESS
+    M->>K: Upload the public key and confirm the signing address
+    W->>K: Fetch the key confirmed for the signing address
     W->>W: Stop unless it is the signing key
     W->>V: Publish the bundles, .sha256 and .sha256.asc
-    V->>K: Fetch the key confirmed for SIGNING_ADDRESS
+    V->>K: Fetch the key confirmed for the signing address
     V->>V: Check the signature, then the checksum
 ```
 
@@ -66,10 +66,10 @@ To verify a bundle you downloaded, such as `axel.gtm.min.js`:
 
    On macOS, run `shasum -a 256 --check --ignore-missing axel-nodejs-TAG.sha256` instead. The command prints `axel.gtm.min.js: OK` for a matching bundle.
 
-3. Download `axel-nodejs-TAG.sha256.asc`. Check the signature against the key that keys.openpgp.org has confirmed for SIGNING_ADDRESS:
+3. Download `axel-nodejs-TAG.sha256.asc`. Check the signature against the key that keys.openpgp.org has confirmed for `alex+axel@drevops.com`:
 
    ```bash
-   curl -fsSL https://keys.openpgp.org/vks/v1/by-email/SIGNING_ADDRESS | gpg --dearmor > release-key.gpg
+   curl -fsSL https://keys.openpgp.org/vks/v1/by-email/alex%2Baxel%40drevops.com | gpg --dearmor > release-key.gpg
    gpgv --keyring ./release-key.gpg axel-nodejs-TAG.sha256.asc axel-nodejs-TAG.sha256
    ```
 

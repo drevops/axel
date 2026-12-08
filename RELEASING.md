@@ -46,14 +46,14 @@ sequenceDiagram
 
 keys.openpgp.org publishes an address on a key only after the address owner confirms it from that mailbox. A verifier who fetches the key by the address gets the key the maintainers confirmed. Someone who changes the repository's secrets can't replace that key without access to the mailbox.
 
-The release workflow stops before it publishes anything, npm included, until signing is set up. keys.openpgp.org links each address to 1 key, so give each project its own signing address. Create a dedicated mailbox, or use plus addressing where your mail provider supports it, such as `you+axel@example.com`.
+The release workflow stops before it publishes anything, npm included, until signing is set up. keys.openpgp.org links each address to 1 key, so each project gets its own signing address. Axel signs with `alex+axel@drevops.com`, and verifiers fetch the key by that address, as [`SECURITY.md`](SECURITY.md) shows.
 
 To set up signing:
 
 1. Create a signing key for the address. `gpg` asks for a passphrase and prints the key's fingerprint:
 
    ```bash
-   gpg --quick-generate-key "axel releases <SIGNING_ADDRESS>" ed25519 sign 2y
+   gpg --quick-generate-key "axel releases <alex+axel@drevops.com>" ed25519 sign 2y
    ```
 
 2. Upload the public key to keys.openpgp.org:
@@ -69,17 +69,15 @@ To set up signing:
    gh api -X PUT repos/drevops/axel/environments/release
    ```
 
-5. Store the private key, the signing address and the passphrase. The last 2 commands prompt for their values:
+5. Store the private key, the signing address and the passphrase. The last command prompts for the passphrase:
 
    ```bash
    gpg --armor --export-secret-keys KEY_FINGERPRINT | gh secret set GPG_PRIVATE_KEY --env release --repo drevops/axel
-   gh secret set RELEASE_GPG_KEY_EMAIL --env release --repo drevops/axel
+   gh secret set RELEASE_GPG_KEY_EMAIL --env release --repo drevops/axel --body 'alex+axel@drevops.com'
    gh secret set GPG_PASSPHRASE --env release --repo drevops/axel
    ```
 
-6. In [`SECURITY.md`](SECURITY.md), replace `SIGNING_ADDRESS` with the signing address, so verifiers fetch the key by an address that the secrets can't change.
-
-Replace `SIGNING_ADDRESS` with the project's signing address and `KEY_FINGERPRINT` with the fingerprint from step 1. Export only that key into `GPG_PRIVATE_KEY`, because the workflow stops on a secret that holds more than 1 key.
+Replace `KEY_FINGERPRINT` with the fingerprint from step 1. Export only that key into `GPG_PRIVATE_KEY`, because the workflow stops on a secret that holds more than 1 key.
 
 The key expires after 2 years. Before then, extend it with `gpg --quick-set-expire KEY_FINGERPRINT 2y`, upload it again as in step 2 and store it again as in step 5.
 
